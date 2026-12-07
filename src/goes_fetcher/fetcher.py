@@ -7,7 +7,7 @@ import glob
 from bs4 import BeautifulSoup
 from pathlib import Path
 
-def GOES_data_fetcher(goes_version: str, first_date: datetime, num_days=1, level='l2', folder_name=None, file_name=None, rtn_path=False):
+def GOES_data_fetcher(goes_version: int, first_date: datetime, num_days=1, level='l2', folder_name=None, file_name=None, rtn_path=False):
     '''
     Pulls GOES data from the two appropriate NOAA websites, which website depends on GOES version, for GOES 16 onward it pulls from 'https://data.ngdc.noaa.gov/platforms/solar-space-observing-satellites/goes'
     otherwise it pulls from 'https://www.ncei.noaa.gov/data/goes-space-environment-monitor/access/science/xrs'
@@ -17,7 +17,7 @@ def GOES_data_fetcher(goes_version: str, first_date: datetime, num_days=1, level
 
     Parameters
     ----------
-    goes_version : string
+    goes_version : int
         GOES version, must be operational for the year, see the NOAA website for GOES operational dates
     first_date : datetime
         first day of GOES data to be pulled
@@ -117,10 +117,10 @@ def GOES_data_fetcher(goes_version: str, first_date: datetime, num_days=1, level
             local_file = glob.glob(local_directory + xrs_filename_prefix + '*.nc')
 
             if local_file:
-                print(f'Succsesfully downloaded {xrs_filename} in local working directory!')
+                print(f'Succsesfully downloaded {file_name} in local working directory!')
 
             else:
-                print(f'Something went wrong, please check file specifics')
+                raise KeyError(f'Something went wrong downloading {file_name}, please check file specifics')
 
             ds = xr.open_dataset(local_directory + xrs_filename)
 
@@ -129,7 +129,7 @@ def GOES_data_fetcher(goes_version: str, first_date: datetime, num_days=1, level
         if len(ds_list) == num_days:
             print('All datasets have been downloaded and opened')
         else:
-            print('Something went wrong')
+            raise KeyError(f'Something went wrong, {num_days - len(ds_list)} datasets failed to download, check file specifics')
 
 
         # Concatenate the datasets
