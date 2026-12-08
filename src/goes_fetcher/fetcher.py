@@ -7,7 +7,7 @@ import glob
 from bs4 import BeautifulSoup
 from pathlib import Path
 
-def GOES_data_fetcher(goes_version: int, first_date: datetime, num_days=1, level='l2', folder_name=None, file_name=None, rtn_path=False):
+def GOES_data_fetcher(goes_version: str, first_date: datetime, num_days=1, level='l2', folder_name=None, file_name=None, rtn_path=False):
     '''
     Pulls GOES data from the two appropriate NOAA websites, which website depends on GOES version, for GOES 16 onward it pulls from 'https://data.ngdc.noaa.gov/platforms/solar-space-observing-satellites/goes'
     otherwise it pulls from 'https://www.ncei.noaa.gov/data/goes-space-environment-monitor/access/science/xrs'
@@ -17,7 +17,7 @@ def GOES_data_fetcher(goes_version: int, first_date: datetime, num_days=1, level
 
     Parameters
     ----------
-    goes_version : int
+    goes_version : str
         GOES version, must be operational for the year, see the NOAA website for GOES operational dates
     first_date : datetime
         first day of GOES data to be pulled
@@ -234,11 +234,11 @@ def GOES_plot(path: str):
     dqfed_a = restored_dict['dqfed_a']
     dqfed_b = restored_dict['dqfed_b']
 
-    dqf_group_a = np.array(np.split(dqfed_a, np.where(np.diff(dqfed_a) != 1)[0] + 1))
-    dqf_group_b = np.array(np.split(dqfed_b, np.where(np.diff(dqfed_b) != 1)[0] + 1))
+    dqf_group_a = np.split(dqfed_a, np.where(np.diff(dqfed_a) != 1)[0] + 1)
+    dqf_group_b = np.split(dqfed_b, np.where(np.diff(dqfed_b) != 1)[0] + 1)
 
 
-    # Vstack for simplicity and establish label lists
+    # List for simplicity and establish label lists
     fluxes = [flux_a, flux_b]
     dqf_groups = [dqf_group_a, dqf_group_b]
 
@@ -251,7 +251,6 @@ def GOES_plot(path: str):
 
     for i in range(2):
         if np.isnan(fluxes[i]).sum() != 0:
-            print(np.isnan(fluxes[i]).sum())
             nan_group = np.split(np.isnan(fluxes[i]), np.where(np.diff(np.isnan(fluxes[i])) != 1)[0] + 1)
             fluxes[i][np.isnan(fluxes[i])] = np.nanmean(fluxes[i])
             nans_list[i] = True
